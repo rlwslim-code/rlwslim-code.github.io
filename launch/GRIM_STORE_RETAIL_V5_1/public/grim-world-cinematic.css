@@ -1,0 +1,87 @@
+/* Three independent cinematic worlds. Only linked by Eclipse, Nexus and Ignis. */
+.world-cinematic{--world-depth:#08090d;--world-signal:var(--world-accent);--world-edge:#b1c2d533;--px:50%;--py:45%}
+.world-cinematic .grim-world-main{background:var(--world-depth)!important}
+.world-cinematic .world-hero{min-height:clamp(560px,78vh,840px);padding:clamp(48px,7vw,110px) max(6%,24px);gap:clamp(28px,5.5vw,88px);grid-template-columns:minmax(0,.89fr) minmax(0,1.11fr);border-bottom:1px solid var(--world-edge)}
+.world-cinematic .world-art{opacity:1;background:none;overflow:hidden;isolation:isolate}
+.world-cinematic .world-art:before,.world-cinematic .world-art:after{content:none}
+.world-cinematic .world-hero:after{content:"";position:absolute;inset:12px;pointer-events:none;border:1px solid var(--world-edge);z-index:2}
+.world-cinematic .world-copy{z-index:1;max-width:620px}
+.world-cinematic .world-copy>small{display:inline-flex;align-items:center;gap:10px;letter-spacing:.22em;color:var(--world-signal)}
+.world-cinematic .world-copy>small:before{content:"";width:21px;height:1px;background:var(--world-signal)}
+.world-cinematic .world-copy h1{font-size:clamp(59px,8.5vw,140px);margin:clamp(20px,3vw,34px) 0;word-break:normal;overflow-wrap:normal;line-height:.9;text-shadow:0 5px 42px #000b}
+.world-cinematic .world-copy .world-slogan{font-size:clamp(22px,2.6vw,34px);color:var(--world-ink);letter-spacing:-.025em;margin:15px 0}
+.world-cinematic .world-copy p:not(.world-slogan){color:#ded8d3;max-width:420px;font-size:14px}
+.world-cinematic .world-cta{position:relative;background:var(--world-ink);color:var(--world-depth)!important;border:1px solid var(--world-ink);padding:18px 24px;box-shadow:0 9px 40px #0005}
+.world-cinematic .world-cta:hover{background:var(--world-signal);border-color:var(--world-signal)}
+.world-cinematic .world-effects{display:inline-flex;align-items:center;gap:7px;text-decoration:none;margin:20px 0 0;font:10px Arial;letter-spacing:.15em;color:#d8d2cb;border:1px solid var(--world-edge);padding:10px 12px}
+.world-cinematic .world-effects:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--world-signal);box-shadow:0 0 12px var(--world-signal)}
+.world-cinematic[data-effects=off] .world-effects:before{background:#777;box-shadow:none}
+.world-cinematic .world-hero-image{position:relative;z-index:1;margin:0;padding:1px;background:#08090ca3;border:1px solid var(--world-edge);box-shadow:0 26px 80px #0008;overflow:hidden}
+.world-cinematic .world-hero-image img{aspect-ratio:5/4;object-fit:contain;background:#0b0c10;position:relative}
+.world-cinematic .world-hero-image figcaption{display:flex;justify-content:space-between;gap:10px;padding:16px 14px;letter-spacing:.14em;line-height:1.5;background:var(--world-depth);color:var(--world-signal)}
+.world-cinematic .world-hero-image figcaption:after{content:attr(data-edition);color:#c7c4c2;font-size:9px;white-space:nowrap}
+.world-cinematic .world-touch-note{font:9px/1.6 Arial,sans-serif!important;letter-spacing:.19em;text-transform:uppercase;color:var(--world-signal)!important;margin:16px 0 0;opacity:.9}
+.world-cinematic .world-gallery{background:var(--world-depth);padding:clamp(50px,8vw,100px) max(6%,24px)}
+.world-cinematic .world-heading h2{text-transform:none;font-size:clamp(38px,6vw,75px)}
+.world-cinematic .world-gallery .world-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,3vw,36px)}
+.world-cinematic .world-gallery figure{background:var(--world-depth);border-color:var(--world-edge);position:relative;overflow:hidden}
+.world-cinematic .world-gallery .grim-art-open img{aspect-ratio:5/4;background:#0b0c10;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.world-cinematic .world-gallery .grim-art-open:hover img{transform:scale(1.035)}
+.world-cinematic .world-gallery figcaption{border-top:1px solid var(--world-edge);padding:18px 20px}
+.world-cinematic .world-gallery h3{font-size:clamp(18px,2.3vw,26px)}
+.world-cinematic .world-other{background:var(--world-depth);border-top-color:var(--world-edge)}
+.world-cinematic .world-art .world-atmosphere,.world-cinematic .world-art .world-field,.world-cinematic .world-art .world-grain{position:absolute;inset:0;pointer-events:none}
+.world-cinematic .world-art .world-grain{opacity:.17;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.35' d='M0 0h200v200H0z'/%3E%3C/svg%3E");mix-blend-mode:screen}
+
+/* ECLIPSE: a polished, curved two-tone boundary, not a sawtooth divider. */
+.world-eclipse.world-cinematic{--world-bg:#0c0c11;--world-depth:#09090d;--world-signal:var(--split-a);--world-edge:#ffffff36}
+.world-eclipse.world-cinematic .world-art{background:radial-gradient(ellipse at var(--px) var(--py),#4b4c5933,transparent 60%),#09090e}
+.world-eclipse .world-atmosphere{background:radial-gradient(ellipse at 76% 25%,var(--split-a),transparent 59%),linear-gradient(132deg,var(--split-b),#08090d 68%);opacity:.38;transition:background 1s}
+.world-eclipse .world-field{inset:-30% -45% -20% 26%!important;transform:rotate(-22deg);background:linear-gradient(100deg,var(--split-b),var(--split-b) 34%,var(--split-a) 35%,var(--split-a) 49%,var(--split-b) 51%,#08090e 80%);border-radius:45% 54% 42% 58%/64% 36% 64% 36%;filter:blur(8px);opacity:.74;animation:eclipse-fold 13s ease-in-out infinite alternate;box-shadow:inset 0 0 70px #000b}
+.world-eclipse .world-field:after{content:"";position:absolute;inset:4%;border-radius:inherit;border:1px solid #ffffff55;box-shadow:0 0 23px #ffffff24,inset 0 0 75px #fff2}
+.world-eclipse .world-art:after{content:"";inset:0;position:absolute;background:linear-gradient(90deg,#09090ee8 0%,#09090e76 43%,transparent 90%)}
+@keyframes eclipse-fold{0%{transform:rotate(-24deg) translate(-3%,1%) scale(.99)}100%{transform:rotate(-13deg) translate(4%,-3%) scale(1.1)}}
+.world-eclipse .eclipse-colours{background:#101017;border-color:var(--world-edge);padding:23px max(6%,24px);gap:10px}
+.world-eclipse .eclipse-colours span{color:#b8b8c2;margin-right:10px}
+.world-eclipse .eclipse-colours button{border:1px solid #ffffff33;background:#0b0b10!important;color:#f1f0ed!important;border-radius:1px;display:inline-flex;gap:8px;align-items:center;padding:12px 14px}
+.world-eclipse .eclipse-colours button:before{content:"";width:17px;height:17px;border-radius:50%;border:1px solid #777;background:linear-gradient(135deg,#17171b 50%,#ddd 50%)}
+.world-eclipse .eclipse-colours button[data-palette=bloodline]:before{background:linear-gradient(135deg,#191319 50%,#d64760 50%)}
+.world-eclipse .eclipse-colours button[data-palette=abyss]:before{background:linear-gradient(135deg,#dbe9f1 50%,#1e609e 50%)}
+.world-eclipse .eclipse-colours button[aria-pressed=true]{border-color:var(--split-a);box-shadow:inset 0 -2px var(--split-a)}
+/* NEXUS: aerodynamic metallic tailoring, moving track lines and directional energy. */
+.world-nexus.world-cinematic{--world-bg:#0a1016;--world-depth:#080e14;--world-signal:#9fddf1;--world-edge:#afcde43b;--world-ink:#eef8fa}
+.world-nexus .world-art{background:radial-gradient(ellipse at var(--px) var(--py),#25507355,transparent 64%),linear-gradient(125deg,#070c12 15%,#142d3c 75%,#07101a)}
+.world-nexus .world-atmosphere{background:repeating-linear-gradient(118deg,transparent 0 2px,#accbdb08 3px 4px),linear-gradient(110deg,transparent 52%,#a5d5e52e 65%,transparent 71%);mask-image:linear-gradient(90deg,transparent,#000)}
+.world-nexus .world-field{inset:-45% -25% -30% 27%!important;transform:rotate(-27deg);border-radius:48%;border:1px solid #add9ee55;background:repeating-radial-gradient(ellipse at 100% 50%,transparent 0 52px,#9bccdf20 54px 56px,transparent 58px 82px);box-shadow:inset 0 0 85px #73a0bb1c,0 0 30px #93d1f21a;animation:nexus-track 12s ease-in-out infinite alternate}
+.world-nexus .world-field:before,.world-nexus .world-field:after{content:"";position:absolute;inset:9%;border-radius:inherit;border:1px solid #bdeaff70;box-shadow:0 0 13px #97daf75c}
+.world-nexus .world-field:after{inset:19%;border-color:#7b9cb650}
+@keyframes nexus-track{to{transform:rotate(-32deg) translate(5%,-3%)}}
+.world-nexus .world-copy h1{font-family:Arial,Helvetica,sans-serif;font-weight:800;letter-spacing:-.085em;font-style:italic;font-size:clamp(66px,10vw,156px)}
+.world-nexus .world-copy h1 span{color:#9fddf1}
+.world-nexus .world-cta{background:#d4e8ef!important;border-color:#d4e8ef}
+.world-nexus .world-hero-image{border-right:4px solid #9fddf1}
+.world-nexus .world-heading small{color:#9fddf1}
+/* IGNIS: volcanic black, copper heat and layered rising flame silhouettes. */
+.world-ignis.world-cinematic{--world-bg:#160c09;--world-depth:#0f0908;--world-signal:#ffb16a;--world-edge:#f0a27048;--world-ink:#fff3e7}
+.world-ignis .world-art{background:radial-gradient(ellipse at var(--px) var(--py),#9b2e202b,transparent 60%),radial-gradient(ellipse at 75% 95%,#7d1f0a 0%,#27100b 42%,#100807 70%)}
+.world-ignis .world-atmosphere{background:radial-gradient(ellipse at 62% 108%,#fe8b245c,transparent 50%),radial-gradient(ellipse at 92% 110%,#d540102f,transparent 58%);animation:ignis-heat 8s ease-in-out infinite alternate}
+.world-ignis .world-field{inset:-6% -6% -10% 0!important;background:url('/assets/collections/ignis-heat.svg') no-repeat bottom right;background-size:cover;opacity:.86;transform-origin:bottom right;animation:ignis-weave 9s ease-in-out infinite alternate;filter:drop-shadow(0 0 22px #ed3d1d36)}
+.world-ignis .world-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#100807f0 0%,#10080799 35%,#10080700 78%)}
+@keyframes ignis-heat{to{opacity:.5;transform:translateY(-3%)}}
+@keyframes ignis-weave{from{transform:scale(1) skewX(-2deg)}to{transform:scale(1.06,1.14) skewX(3deg)}}
+.world-ignis .world-copy h1{letter-spacing:-.05em;color:#fff0e2!important;text-shadow:0 0 50px #ff581824}
+.world-ignis .world-copy h1 span{color:#ff8849}
+.world-ignis .world-cta{background:#f5c49b!important;border-color:#f5c49b}
+.world-ignis .world-hero-image{border-top:2px solid #e8874f}
+.world-cinematic[data-effects=off] .world-art *{animation:none!important}
+@media(prefers-reduced-motion:reduce){.world-cinematic .world-art *,.world-cinematic .grim-art-open img{animation:none!important;transition:none!important}}
+@media(max-width:800px){.world-cinematic .world-hero{grid-template-columns:1fr;min-height:0;padding:49px 24px 30px;gap:28px}.world-cinematic .world-hero:after{inset:8px}.world-cinematic .world-copy h1{font-size:clamp(58px,15vw,110px);margin:24px 0}.world-nexus.world-cinematic .world-copy h1{font-size:clamp(64px,17vw,115px)}.world-cinematic .world-copy .world-slogan{font-size:25px}.world-cinematic .world-hero-image img{aspect-ratio:5/4}.world-cinematic .world-gallery .world-gallery-grid{grid-template-columns:1fr}.world-eclipse .world-field{inset:-30% -95% -12% 25%!important}.world-nexus .world-field{inset:-30% -60% -20% 30%!important}.world-ignis .world-field{background-size:auto 90%}.world-cinematic .world-hero-image figcaption{font-size:9px}.world-cinematic .world-copy p{font-size:14px}}
+/* Keep white editorial copy legible even as the lighter Eclipse current moves. */
+.world-eclipse .world-art:after{background:linear-gradient(90deg,#09090ef5 0%,#09090ec0 42%,#09090e35 76%,transparent)}
+@media(max-width:800px){.world-eclipse .world-art:after{background:linear-gradient(180deg,#09090ea8 0%,#09090ea8 44%,#09090e00 72%),linear-gradient(90deg,#09090ef5 0%,#09090e80 70%,#09090e30)}}
+/* Large flowing silhouettes in the backdrop, inside the art layer; no glass or straight striped wallpaper. */
+.world-eclipse .world-field{inset:-30% -36% -24% 18%!important;background:radial-gradient(ellipse at 41% 35%,var(--split-a) 0 18%,transparent 32%),linear-gradient(116deg,var(--split-b) 18%,var(--split-a) 40%,var(--split-b) 58%,#09090e 83%);border-radius:58% 42% 70% 30%/43% 59% 41% 57%;filter:blur(4px);box-shadow:inset 0 0 55px #000b,0 0 60px #ffffff16}
+.world-eclipse .world-field:after{inset:7% 12%;border:2px solid #ffffff30;border-radius:31% 69% 58% 42%/54% 36% 64% 46%;box-shadow:inset 0 0 40px #ffffff20,0 0 50px #ffffff15}
+.world-nexus .world-field{background:repeating-radial-gradient(ellipse at 100% 50%,transparent 0 52px,#b2e1ef36 54px 55px,transparent 57px 82px);border-width:2px}
+.world-ignis .world-field{opacity:1;filter:drop-shadow(0 0 28px #f6451848);background-size:100% auto}
+@media(max-width:800px){.world-eclipse .world-field{inset:-25% -95% -10% 22%!important}.world-ignis .world-field{background-size:auto 98%}}
