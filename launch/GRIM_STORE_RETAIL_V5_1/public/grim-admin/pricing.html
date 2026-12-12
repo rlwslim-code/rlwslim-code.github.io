@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GRIM · Launch Pricing Control</title>
+<link rel="stylesheet" href="/grim-admin/pricing.css?v=20261208a">
+</head><body><main class="wrap">
+<header><div><p class="eyebrow">GRIM / CONTROL CENTER</p><h1>Launch &amp; Pricing</h1><p>Official retail, introductory launch and reseller reference prices.</p></div><a href="/grim-admin/#store">← Back to Admin</a></header>
+<section class="panel" aria-labelledby="statusTitle"><h2 id="statusTitle">Store pricing status</h2><p id="pricingStatus" role="status" aria-live="polite">Checking admin session and pricing storage…</p></section>
+<form id="pricingForm" class="panel" hidden>
+  <div class="control"><label for="pricingEnabled"><strong>Apply GRIM pricebook to checkout</strong><small>When off, the existing product database prices remain unchanged.</small></label><input type="checkbox" id="pricingEnabled"></div>
+  <div class="control"><label for="launchEnabled"><strong>Grand Launch promotion</strong><small>Only active when the pricebook is enabled and the launch period is open.</small></label><input type="checkbox" id="launchEnabled"></div>
+  <div class="date-grid"><label>Launch starts (optional)<input id="launchStarts" type="datetime-local"></label><label>Launch ends (optional)<input id="launchEnds" type="datetime-local"></label></div>
+  <p class="note">Times use your device's local timezone and are stored in UTC. Leave an endpoint blank for no time limit. Promotional prices are enforced by the server, not the browser. Wholesale is a reseller reference only, not a public checkout discount.</p>
+  <div class="table-wrap"><table><thead><tr><th>Product</th><th>Retail ₦</th><th>Launch ₦</th><th>Wholesale ₦</th></tr></thead><tbody id="pricingRows"></tbody></table></div>
+  <div class="actions"><button id="pricingSave" type="submit">Save Pricing Configuration</button><button type="button" id="pricingReload" class="secondary">Discard changes</button></div>
+  <p id="pricingMessage" role="status" aria-live="polite"></p>
+</form>
+<section class="panel"><h2>Payment verification</h2><p>Changing product prices does not prove live checkout is ready. Test card, bank transfer, wallet, order recording, and delivery quotation on an isolated Vercel Preview. Do not enter live keys or production card details here.</p></section>
+</main><script src="/grim-admin/pricing.js?v=20261212-audit" defer></script></body></html>

@@ -4,4 +4,8 @@
   <url><loc>https://www.grimwear.store/shop.html</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
   <url><loc>https://www.grimwear.store/story.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.grimwear.store/support.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.grimwear.store/eternal.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.grimwear.store/eclipse.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.grimwear.store/nexus.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.grimwear.store/ignis.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>

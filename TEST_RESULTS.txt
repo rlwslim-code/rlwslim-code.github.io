@@ -1,0 +1,259 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> grim-store@2.0.0 test:release
+> npm run check && npm test && npm run test:browser && npm run test:collections
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> grim-store@2.0.0 check
+> node scripts/check-syntax.cjs
+
+Syntax checked 91 JavaScript files.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> grim-store@2.0.0 test
+> node --test tests/checkout2/*.test.cjs
+
+✔ existing account dashboard reads real wallet ledger columns and balance without rewriting customers (47.886363ms)
+✔ consolidated upgrade handles UUID orders, all three payments, duplicate callbacks, saved billing and historical records (4207.315025ms)
+✔ zone delivery binds customer, address, product prices and rate; supports configured free delivery (5.129031ms)
+✔ authoritative NGN prices become kobo (1.182535ms)
+✔ rejects unavailable products (0.401806ms)
+✔ rejects client-supplied nonnumeric ids (0.152911ms)
+✔ rejects missing product (0.157658ms)
+✔ missing or malformed merchant quote allowlist fails closed (1.852076ms)
+✔ quote list enables payment for only allowed, ready, unpaid quotation (7.769967ms)
+✔ payments blocked for unapproved quote UUID before Paystack initialization (1.232428ms)
+✔ allowed quotation initializes precisely 150000 kobo once (1.716186ms)
+✔ even approved quotation stays off while order switch is false (0.824623ms)
+✔ ordinary checkout stays blocked during controlled merchant quote test (0.708338ms)
+✔ success verification checks amount, identity and reference before recording once (0.774057ms)
+✔ wrong charge amount is rejected without calling order completion (0.912486ms)
+✔ customer listing describes disabled flags and expired quote without enabling payment (1.430846ms)
+✔ country metadata does not misrepresent payment currency (6.845965ms)
+✔ merchant pilot requires explicit production gates and valid email (0.896684ms)
+[GRIM2 ORDER RECONCILIATION FAILURE] {
+  reference: 'GRIM2-a4dfcd7c-34de-4a79-8d4f-edcc99ed240f',
+  operation: 'grim2_finish_card_live_verified',
+  dbCode: 'unknown',
+  dbMessage: 'DB unreachable',
+  dbHint: '',
+  dbDetails: ''
+}
+[GRIM2 ORDER RECONCILIATION FAILURE] {
+  reference: 'GRIM2-e8b0ea6c-37c2-4b9a-9680-2b584a3cbdc9',
+  operation: 'grim2_finish_card_verified',
+  dbCode: '23505',
+  dbMessage: 'duplicate key value violates unique constraint "grim2_receipts_provider_id_key"',
+  dbHint: '',
+  dbDetails: ''
+}
+✔ stale reviewed total cannot initialize a card or debit a wallet (4767.836798ms)
+✔ migration is additive, repeatable and preserves existing records (8.209721ms)
+✔ parallel start retries initialize once and return one reference (22.018545ms)
+✔ different keys return the outstanding payment (3.259981ms)
+✔ verification records one durable Supabase order (10.221688ms)
+✔ repeated verification is idempotent and bypasses Paystack once paid (1.502488ms)
+✔ cross-account verification is denied before contacting Paystack (3.650921ms)
+✔ pending verification does not record a paid order (4.926585ms)
+✔ live transaction in Preview is rejected (4.102553ms)
+✔ uncertain initialization retains reference without retrying provider (3.77619ms)
+✔ payment recovery succeeds after database finalization failure (14.965869ms)
+✔ one Paystack transaction cannot pay two orders (8.824319ms)
+✔ wallet debit, receipt and ledger commit once under retries (6.890761ms)
+✔ insufficient wallet balance rolls back order and debit (3.426262ms)
+✔ inactive test wallet cannot debit (3.516458ms)
+✔ saved billing addresses are scoped to customer (4.570088ms)
+✔ anon and authenticated roles cannot mutate or finalize orders (2.737121ms)
+✔ GRIM order lifecycle categories (2.809572ms)
+✔ history API requires signed-in user and only uses their session email (2.249627ms)
+✔ email template escapes untrusted content and retains GRIM palette (5.064553ms)
+[GRIM PRICING] Unable to read settings: missing relation
+[GRIM PRICING] Unable to read settings: fixture outage
+[GRIM PRICING] Unable to read settings: missing relation
+✔ maps GRIM garment categories and preserves unknown types (1.119417ms)
+✔ all seven retail, launch and reseller prices match the approved table (0.628898ms)
+✔ disabled switch preserves database price; sale applies only in window; wholesale never applied (0.843652ms)
+✔ rejects price tampering, bad schedule and impossible prices (0.613264ms)
+✔ persists pricing in independent grim_settings key and honors cache (0.669569ms)
+✔ pricing unavailable fails closed; missing optional table starts disabled (1.082031ms)
+✔ admin pricing enforces session and origin; public API excludes wholesale (221.161596ms)
+✔ pricebook SQL denies browser roles access to wholesale settings (4315.348695ms)
+✔ manual fallback (1.677308ms)
+✔ configured rate (1.629656ms)
+✔ disabled rates never charge (0.231409ms)
+✔ invalid fees rejected (0.405501ms)
+✔ default rate disabled (0.154663ms)
+✔ html escaping (0.427795ms)
+✔ SMS branded (0.190488ms)
+✔ invalid fee rejected (1.362454ms)
+✔ snapshot totals derived from catalog (0.744742ms)
+✔ reject product price manipulation (0.289086ms)
+✔ quote persisted and customer-specific (4.214852ms)
+✔ production live mode requires explicit gates (1.168621ms)
+✔ production refuses off (0.304209ms)
+✔ production refuses migration (0.075934ms)
+✔ production refuses testKey (0.08619ms)
+✔ production refuses previewKey (0.104117ms)
+✔ production refuses origin (0.168504ms)
+✔ production refuses missingService (0.057597ms)
+✔ production refuses shortSecret (0.110486ms)
+✔ production refuses missingURL (0.109115ms)
+✔ production refuses unsupported (0.16588ms)
+✔ production wallet is OFF unless separately approved (0.106571ms)
+✔ test mode never accepts live key (0.125258ms)
+✔ fee-inclusive LIVE payment preserves reference amount and identity (0.331589ms)
+✔ normal LIVE payment without pass-through fees (0.179691ms)
+✔ rejects fee-tampered LIVE wrongMode (0.339923ms)
+✔ rejects fee-tampered LIVE wrongReference (0.082494ms)
+✔ rejects fee-tampered LIVE wrongOriginalAmount (0.039239ms)
+✔ rejects fee-tampered LIVE wrongFees (0.029595ms)
+✔ rejects fee-tampered LIVE tooLow (0.028123ms)
+✔ rejects fee-tampered LIVE wrongEmail (0.042855ms)
+✔ rejects fee-tampered LIVE wrongCurrency (0.034693ms)
+✔ rejects fee-tampered LIVE missingId (0.035043ms)
+✔ Webhook signs only with matching LIVE key (0.571782ms)
+✔ Paystack live adapter rejects a test secret (0.306812ms)
+✔ fully paid wallet replay never calls debit again (0.626224ms)
+✔ wallet flag stops a new LIVE debit (0.233933ms)
+✔ manual quote payments are off by default (1.303505ms)
+✔ a fixed confirmed quote initializes exact Paystack amount and recovers without second charge (0.959946ms)
+✔ an initializing payment cannot be initialized twice (0.221684ms)
+✔ allow-all quote switch is opt-in and works only in production (1.600753ms)
+✔ rollout permits all ready quotes but never pending, expired or paid ones (6.266605ms)
+✔ without merchant rollout flag, public card payments remain locked (1.623787ms)
+✔ rollout uses session identity and stored quote without a browser-supplied price (1.962888ms)
+✔ card payments use existing installed SQL; wallet and transfers require v2 (1.640312ms)
+✔ dual Paystack channels are independently disabled by default (0.249115ms)
+✔ when separately enabled, Paystack offers card and bank transfer for legacy quotation with one reference (0.537981ms)
+✔ default quote card checkout remains strictly card-only (0.480864ms)
+✔ failed Supabase finish logs SQLSTATE without leaking sensitive details or falsely marking paid (3.344932ms)
+✔ database RPC preserves failure code only on server and never returns raw details to client (1.404046ms)
+✔ unsuccessful Paystack payment never inserts an order or flags payment as confirmed (0.251299ms)
+✔ exact charged total still rejects a conflicting original requested amount (1.258887ms)
+✔ expired and changed parcel quotes cannot start a payment (16.407609ms)
+✔ unpaid wallet attempt can be closed without debit; stale key cannot reopen it (4121.179054ms)
+✔ maintenance pause blocks new payment creation while retaining confirmed-card recovery (1324.20165ms)
+✔ server Paystack verification preserves unsigned 64-bit transaction IDs exactly (0.94736ms)
+✔ integrated shipping, production wallet RPC model, order, receipt and customer linkage are atomic under retries (4022.339156ms)
+✔ order recording failure rolls back production wallet RPC model, ledger and receipt (1367.767738ms)
+✔ verified NGN 28,527.92 charge records NGN 28,000 order and separate NGN 527.92 fee (1538.811399ms)
+✔ current courier rate, contact, full address and measured parcel are rebound before payment (3.771413ms)
+✔ wallet RPC cannot reuse a transaction from another order (1448.243086ms)
+✔ config reports ready without leaking secrets (3916.183774ms)
+✔ all customer routes reject anonymous requests (4.505641ms)
+✔ cross-origin and absent-origin mutations are rejected (16.004668ms)
+✔ server session overrides spoofed customer and email (19.985856ms)
+✔ account has private no-store responses and no credential fields (8.390064ms)
+✔ foreign reference returns 404 (4.16754ms)
+✔ unsigned webhook is rejected without recording orders (2.105148ms)
+✔ signed raw webhook records payment and safely handles retries (16.826567ms)
+✔ signed webhook with tampered data is rejected (1.853137ms)
+✔ malformed reference is rejected without provider call (1.646846ms)
+✔ complete isolated Preview configuration succeeds (1.687624ms)
+✔ configuration rejects production (1.934185ms)
+✔ configuration rejects liveKey (2.006604ms)
+✔ configuration rejects noConfirmation (0.205911ms)
+✔ configuration rejects sameDatabase (0.121713ms)
+✔ configuration rejects shortSession (0.79601ms)
+✔ configuration rejects missingTestKey (0.105489ms)
+✔ configuration rejects badPreviewHost (0.104026ms)
+✔ configuration rejects disabled (0.370188ms)
+✔ Paystack adapter rejects live secrets (0.468937ms)
+✔ ignores browser prices and calculates kobo from catalog (0.549458ms)
+✔ same product in different sizes remains distinct (0.171639ms)
+✔ rejects invalid cart fraction (0.149215ms)
+✔ rejects invalid cart zero (0.063686ms)
+✔ rejects invalid cart huge (0.07309ms)
+✔ rejects invalid cart badSize (0.04657ms)
+✔ rejects invalid cart prototype (0.033691ms)
+✔ rejects invalid cart missing (0.069615ms)
+✔ rejects duplicate product/size lines (0.085979ms)
+✔ rejects inactive catalog products (0.136585ms)
+✔ rejects control characters in addresses (0.178379ms)
+✔ matches server-side provider verification (0.26577ms)
+✔ rejects provider mismatch live (0.096225ms)
+✔ rejects provider mismatch amount (0.067572ms)
+✔ rejects provider mismatch currency (0.079159ms)
+✔ rejects provider mismatch reference (0.044818ms)
+✔ rejects provider mismatch customer (0.054603ms)
+✔ rejects provider mismatch id (0.029104ms)
+✔ verifies raw-body HMAC and rejects altered payload (0.628357ms)
+✔ rejects redirect https://evil.example (0.107532ms)
+✔ rejects redirect http://checkout.paystack.com/a (0.028403ms)
+✔ rejects redirect https://checkout.paystack.com.evil/a (0.022344ms)
+✔ rejects redirect https://user:password@checkout.paystack.com/a (0.04001ms)
+✔ rejects redirect javascript:alert(1) (0.027401ms)
+✔ initialization is card-only and supplies the trusted callback (0.991314ms)
+✔ precise naira-to-kobo conversion (1.353009ms)
+✔ rejects missing configuration (0.148885ms)
+✔ rejects incomplete address before API call (0.569389ms)
+✔ validates Nigeria destination and returns address code (0.336528ms)
+✔ rejects international delivery (0.175144ms)
+✔ quotes only pickup couriers and uses customer-facing rate_card_amount (0.448406ms)
+✔ never silently defaults to free shipping on provider outage (0.205299ms)
+✔ reads real-format provider address codes and categories without writing (2.797897ms)
+✔ rejects no key without contacting provider (0.440955ms)
+✔ fails without exposing provider error payload or key (0.377729ms)
+✔ fails closed when addresses response has wrong shape (0.282375ms)
+✔ reports connection problems without logging or leaking a key (0.319692ms)
+✔ successful validation posts only approved sender details and returns safe fields (2.747391ms)
+✔ requires complete Nigerian sender details without calling Shipbubble (0.622468ms)
+✔ rejects missing key, unauthorized key and unsafe provider responses (0.868068ms)
+✔ does not retry automatically after transport failures (0.178779ms)
+✔ live checkout refuses payment without courier selection (2.174227ms)
+✔ verified delivery is included in Paystack amount and persisted quotation (2.836645ms)
+✔ browser cannot claim a lower total than selected courier quote (1.337155ms)
+✔ unavailable courier is fail closed (0.45786ms)
+✔ quotes paid delivery options with total and opaque signed selection (31.053072ms)
+✔ refuses missing package weights, never guesses shipping charge (1.074359ms)
+✔ refuses non-Nigeria delivery before provider call (0.181264ms)
+✔ valid server signed shipping price retains courier and amount (1.741696ms)
+✔ cannot alter a courier amount without invalidating signature (0.632584ms)
+✔ cannot use other customer or cart (0.557721ms)
+✔ reject expired quotes (0.392982ms)
+✔ reject unconfigured server signing secret (0.29833ms)
+[GRIM ADMIN SESSION] session bridge installed.
+[GRIM ADMIN] Control Center routes installed.
+[GRIM PRODUCT ADMIN] routes installed.
+[GRIM SITE CONTROLS] routes installed.
+[GRIM CONTROL] Control center installed.
+✔ full Preview server serves existing storefront, shop, story and admin (204.449189ms)
+✔ existing catalog and market APIs continue responding (7.472172ms)
+✔ all legacy payment and wallet routes are blocked on Preview (9.796205ms)
+✔ Checkout 2.0 fails closed when isolated credentials are missing (8.872141ms)
+✔ new checkout assets are served without disturbing original pages (5.778649ms)
+✔ payment channel toggles are disabled by default (1.104975ms)
+✔ card initializes only card and exact quoted amount (1.528634ms)
+✔ bank transfer initializes only transfer and exact quoted amount (0.198379ms)
+✔ wallet uses wallet-only path, no Paystack, once for retry with already-paid attempt (0.176115ms)
+✔ method cannot switch an existing reference (0.82285ms)
+✔ bank transfer and manual wallet require independent explicit flags (0.23934ms)
+✔ expired confirmed quote blocks bank transfer initialization and wallet debit (0.282616ms)
+✔ card retry returns the first authorization instead of initializing again (0.206211ms)
+✔ existing initializing attempt is never reinitialized (0.133571ms)
+✔ wrong owner cannot use another customer quotation attempt (0.210126ms)
+✔ invalid method rejected before writing a payment attempt (0.115204ms)
+✔ verified Paystack transfer records one completed order through existing verified finish path (0.461025ms)
+✔ Paystack verified channel mismatch blocks order completion (0.278701ms)
+✔ Paystack amount mismatch blocks paid order recording (0.141213ms)
+ℹ tests 199
+ℹ suites 0
+ℹ pass 199
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9010.669685
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> grim-store@2.0.0 test:browser
+> node tests/checkout2/browser.cjs
+
+Passed 18 browser checks: mobile layout, server totals, saved addresses, wallet order, recovery, callback sign-in and safe text rendering.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> grim-store@2.0.0 test:collections
+> node tests/checkout2/collection-pricing-browser.cjs
+
+Passed 80 collection, cart and pricing browser checks at 390/1440px; local mocks only.

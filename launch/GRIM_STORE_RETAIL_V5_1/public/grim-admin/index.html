@@ -19,10 +19,9 @@
     rel="stylesheet"
     href="/grim-admin/admin.css"
   />
-  <link rel="stylesheet" href="/grim-admin/grim-addons/order-command.css" />
-
-  
-<link rel="stylesheet" href="/grim-liquid.css?v=bloodline-abyss-restored">
+  <link rel="stylesheet" href="/grim-glass-live.css?v=20261016-v4">
+  <link rel="stylesheet" href="/grim-admin/grim-admin-liquid-brand.css?v=20261016-brand1" />
+<style>.grim-push-details>summary{cursor:pointer;font-weight:700;padding:12px 0;list-style-position:inside}.grim-push-details[open]>summary{margin-bottom:16px}</style>
 </head>
 
 <body>
@@ -186,6 +185,7 @@
           </span>
         </button>
 
+      <a class="nav-item" href="/grim-admin/pricing.html">Launch &amp; Pricing</a>
       <a class="nav-item" href="/grim-admin/shipping.html">Shipping measurements &amp; receipts</a></nav>
 
 
@@ -446,33 +446,6 @@
         class="panel"
       >
 
-        <div class="grim-ops" id="grimOrderCommand">
-          <div class="grim-ops__hero">
-            <div class="grim-ops__top">
-              <div>
-                <p class="grim-ops__eyebrow">GRIM / OWNER STUDIO · OPERATIONS</p>
-                <h3>Order Command.</h3>
-                <p class="grim-ops__subtitle">Every order, accounted for. A composed view of payment, fulfilment and customer details — without changing the checkout system.</p>
-              </div>
-              <span class="grim-ops__sync" id="grimOpsSync" aria-live="polite">Waiting for first sync</span>
-            </div>
-            <div class="grim-ops__grid" aria-label="Order summary from current dashboard snapshot">
-              <div class="grim-ops__metric grim-ops__metric--gold"><span>Recorded paid value</span><strong id="grimOpsRevenue">₦0</strong></div>
-              <div class="grim-ops__metric"><span>Paid orders</span><strong id="grimOpsPaid">0</strong></div>
-              <div class="grim-ops__metric"><span>Awaiting payment</span><strong id="grimOpsUnpaid">0</strong></div>
-              <div class="grim-ops__metric"><span>Fulfilment attention</span><strong id="grimOpsAttention">0</strong></div>
-            </div>
-            <p class="grim-ops__foot">Figures represent up to 300 recently loaded orders, not lifetime sales or accounting profit. Refunded and cancelled states are excluded from paid value.</p>
-          </div>
-          <div class="grim-ops__bar">
-            <div class="grim-ops__search"><label for="grimOpsSearch">Find an order</label><input id="grimOpsSearch" type="search" placeholder="Order ID, customer, phone or email" autocomplete="off"></div>
-            <button id="grimOpsExport" type="button" class="grim-ops__button">Export filtered CSV</button>
-            <a class="grim-ops__button" href="/grim-admin/shipping.html" style="display:inline-flex;align-items:center;text-decoration:none">Shipping desk</a>
-          </div>
-          <div class="grim-ops__secondary"><span id="grimOpsShown" aria-live="polite">Waiting for orders…</span><span id="grimOpsCatalog" class="grim-ops__pill">Inventory data loading</span></div>
-          <p id="grimOpsEmpty" class="grim-ops__empty" hidden>No orders match your search. Try another reference or customer name.</p>
-        </div>
-
         <div class="card">
 
           <div class="card-heading">
@@ -522,7 +495,6 @@
                   <th>Payment</th>
                   <th>Delivery</th>
                   <th>Date</th>
-                  <th>Details</th>
                 </tr>
               </thead>
 
@@ -629,6 +601,17 @@
               </h3>
             </div>
 
+            <div class="card-heading"><h3>Collection directory</h3></div>
+            <p>LEGACY is the existing live catalogue. The four new collections are concept previews until product IDs, prices and stock are approved.</p>
+            <ul>
+              <li><a href="/shop.html" target="_blank" rel="noopener">LEGACY — live shop</a></li>
+              <li><a href="/eternal.html" target="_blank" rel="noopener">ETERNAL — preview</a></li>
+              <li><a href="/eclipse.html" target="_blank" rel="noopener">ECLIPSE — preview</a></li>
+              <li><a href="/nexus.html" target="_blank" rel="noopener">NEXUS — preview</a></li>
+              <li><a href="/ignis.html" target="_blank" rel="noopener">IGNIS — preview</a></li>
+            </ul>
+            <p><a href="/grim-admin/pricing.html" class="grim-pricing-link">Manage retail and launch prices →</a></p>
+            <div class="card-heading"><h3>Manage existing products</h3></div>
             <div id="productManager">
               <p class="empty-state">
                 Product controls will load here.
@@ -638,82 +621,10 @@
           </article>
 
 
-          <article class="card">
-
-            <div class="card-heading">
-              <h3>
-                Safe Site Controls
-              </h3>
-            </div>
-
-
-            <div class="control-list">
-
-              <label>
-                <span>
-                  Store accepting orders
-                </span>
-
-                <input
-                  id="settingOrdersOpen"
-                  type="checkbox"
-                />
-              </label>
-
-
-              <label>
-                <span>
-                  Show announcement
-                </span>
-
-                <input
-                  id="settingAnnouncement"
-                  type="checkbox"
-                />
-              </label>
-
-
-              <label>
-                <span>
-                  Maintenance mode
-                </span>
-
-                <input
-                  id="settingMaintenance"
-                  type="checkbox"
-                />
-              </label>
-
-            </div>
-
-
-            <div class="field-group">
-
-              <label for="announcementText">
-                Announcement
-              </label>
-
-              <textarea
-                id="announcementText"
-                rows="4"
-                placeholder="Write announcement…"
-              ></textarea>
-
-            </div>
-
-
-            <button
-              id="saveStoreSettings"
-              class="primary-button"
-            >
-              SAVE STORE SETTINGS
-            </button>
-
-            <p
-              id="storeSettingsMessage"
-              class="status-message"
-            ></p>
-
+          <article class="card"><div class="card-heading"><h3>Store Operations</h3></div>
+            <p>Manage products, launch prices, and shipping through the dedicated working tools. Legacy settings toggles are hidden until their checkout enforcement is audited.</p>
+            <p><a href="/grim-admin/pricing.html">Launch &amp; Pricing Control</a></p>
+            <p><a href="/grim-admin/shipping.html">Shipping Setup &amp; Measurements</a></p>
           </article>
 
         </div>
@@ -731,26 +642,14 @@
         class="panel"
       >
 
-        <!-- GRIM Owner Alerts: preserve the Control Center card design -->
-        <div class="card" aria-label="Owner order alerts">
-          <div class="card-heading">
-            <div>
-              <p class="eyebrow">OWNER ACCESS · ORDER SIGNALS</p>
-              <h3>GRIM Notify</h3>
-              <p class="muted" style="margin:9px 0 0">Private new-order and verified-payment alerts, even when this dashboard is closed.</p>
-            </div>
-            <a class="primary-button" href="/grim-admin/notifications.html" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap">MANAGE ALERTS</a>
-          </div>
-        </div>
-
-
-        <div class="card grim-push-admin-card">
+        <details class="card grim-push-details"><summary>Advanced: Push broadcast (requires configured admin key)</summary>
+        <div class="grim-push-admin-card">
           <div class="card-heading">
             <div>
               <p class="eyebrow">CUSTOMER PUSH</p>
               <h3>Send Push Notification</h3>
             </div>
-            <span class="live-dot">LIVE</span>
+            <span class="live-dot">CONFIGURATION REQUIRED</span>
           </div>
 
           <div class="grim-push-admin-grid">
@@ -797,6 +696,7 @@
           <p id="pushSendMessage" class="status-message"></p>
         </div>
 
+        </details>
 
         <div class="card">
 
@@ -834,15 +734,6 @@
   </div>
 
 
-  <div class="grim-ops__drawer" id="grimOpsDrawer" hidden role="dialog" aria-modal="true" aria-label="Order details">
-    <aside class="grim-ops__sheet">
-      <div class="grim-ops__sheet-head"><div><p class="grim-ops__eyebrow">GRIM / ORDER INTELLIGENCE</p><h3 id="grimOpsOrderTitle">Order details</h3></div><button id="grimOpsClose" type="button" class="grim-ops__close" aria-label="Close order details">✕</button></div>
-      <dl class="grim-ops__detail" id="grimOpsDetail"></dl>
-      <div class="grim-ops__sheet-actions"><button class="grim-ops__button" type="button" id="grimOpsCopyId">COPY ORDER ID</button><a class="grim-ops__button" href="/grim-admin/shipping.html" style="text-decoration:none">SHIPPING DESK</a></div>
-      <p class="grim-ops__note">Read-only order details. Payment and fulfilment updates remain controlled by the existing verified backend.</p>
-    </aside>
-  </div>
-
   <div
     id="adminToast"
     class="toast hidden"
@@ -851,11 +742,9 @@
 
 <script src="/grim-admin/grim-addons/admin-session.js"></script>
   <script src="/grim-admin/admin.js"></script>
+  <script src="/grim-admin/grim-order-controls.js?v=20261016"></script>
   <script src="/grim-admin/grim-addons/product-manager.js"></script>
   <script src="/grim-admin/grim-addons/site-controls.js"></script>
-  <script src="/grim-admin/grim-addons/order-command.js"></script>
-
-  
-<script src="/grim-liquid.js?v=bloodline-abyss-restored" defer></script>
+  <script defer src="/grim-glass-live.js?v=20261016-v4"></script>
 </body>
 </html>

@@ -6,16 +6,36 @@ const {ShippingError}=require('./shipbubble-quotes.cjs');
 const {createProviderSetup}=require('./shipbubble-setup.cjs');
 const {createSenderValidator}=require('./shipbubble-validate.cjs');
 const {CheckoutError}=require('./checkout-core.cjs');
-function createRuntime({config,supabase,env=process.env}) {
+const {createService,pricedProduct}=require('../grim-pricing.cjs');
+function createRuntime({config,supabase,env=process.env,isolatedSupabase}) {
+  // Preview quotations and catalog reads must use the same isolated database
+  // as its payment attempts. Never fall back to the live GRIM database.
+  if (config.preview || config.local) {
+    const url = env.GRIM_CHECKOUT2_SUPABASE_URL;
+    const isolated = env.GRIM_CHECKOUT2_DB_ISOLATED === 'true' &&
+      /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url || '') &&
+      url !== env.SUPABASE_URL && !!env.GRIM_CHECKOUT2_SUPABASE_SERVICE_ROLE_KEY;
+    supabase = isolated ? (isolatedSupabase || require('@supabase/supabase-js').createClient(
+      url,env.GRIM_CHECKOUT2_SUPABASE_SERVICE_ROLE_KEY,
+      {auth:{persistSession:false,autoRefreshToken:false}}
+    )) : null;
+  }
   async function rows(table,columns) {
     if(!supabase) throw new Error('Database unavailable');
     const {data,error}=await supabase.from(table).select(columns);
     if(error || !Array.isArray(data)) throw new Error('Database read unavailable');
     return data;
   }
+  config.hybridSupabase = supabase;
+  config.hybridDeliveryEnabled = env.GRIM_HYBRID_DELIVERY_ENABLED === 'true';
+  const pricing=createService(supabase);
   const catalog=async()=>{
     const result=Object.create(null);
-    for(const p of await rows('products','id,name,color,price,active')) {
+    const rules=await pricing.load({force:true});
+    const records=await rows('products','id,name,type,color,price,active');
+    const at=Date.now();
+    for(const raw of records) {
+      const p=pricedProduct(raw,rules,at);
       const price=String(p.price), parts=price.split('.');
       const priceKobo=/^\d+(\.\d{1,2})?$/.test(price) ? Number(parts[0])*100+Number((parts[1]||'').padEnd(2,'0')) : NaN;
       result[String(p.id)]={active:p.active===true || Number(p.active)===1,priceKobo,name:p.name,color:p.color};
@@ -54,6 +74,9 @@ function createRuntime({config,supabase,env=process.env}) {
       senderAddressCode:env.GRIM_SHIPPING_SENDER_ADDRESS_CODE,categoryId:env.GRIM_SHIPPING_CATEGORY_ID,
       signingSecret:env.GRIM_SHIPPING_SIGNING_SECRET || env.SESSION_SECRET});
   } catch(e) {shippingBlocker=e.code || 'SHIPPING_NOT_CONFIGURED';}
+  if (config.hybridDeliveryEnabled && supabase) {
+    shippingQuoteFlow = require('./hybrid-checkout.cjs').createHybridFlow({catalog,db:supabase,signingSecret:env.GRIM_SHIPPING_SIGNING_SECRET || env.SESSION_SECRET,courierFlow:shippingQuoteFlow});
+  }
   const admin=express.Router();
   admin.use((req,res,next)=>{
     res.set('Cache-Control','no-store');
@@ -70,7 +93,8 @@ function createRuntime({config,supabase,env=process.env}) {
   };
   // Manual-quote requests: separate tables, no payment initiation and no notifications.
   const quoteRequests=env.GRIM_HYBRID_QUOTE_REQUESTS_ENABLED==='true' && supabase
-    ? require('./hybrid-quote-requests.cjs').createService({db:supabase,catalog}) : null;
+    ? require('./hybrid-quote-requests.cjs').createService({db:supabase,catalog,
+      paymentSchemaConfirmed:config.hybridPaymentsConfigured === true}) : null;
   admin.get('/shipping/hybrid/requests',wrap(async(_req,res)=>{
     if(!quoteRequests)throw new CheckoutError('FEATURE_DISABLED','Manual quote requests are disabled.',503);
     res.json({requests:await quoteRequests.listAdmin()});
@@ -140,6 +164,6 @@ function createRuntime({config,supabase,env=process.env}) {
     const {data,error}=await supabase.from('grim2_attempts').select('reference,status,order_id,quote,payment_evidence,created_at,paid_at').eq('reference',req.params.reference).maybeSingle();
     if(error) throw error;res.json(data);
   }));
-  return {catalog,sessionUser:customer,shippingQuoteFlow,shippingBlocker,admin,quoteRequests};
+  return {catalog,sessionUser:customer,shippingQuoteFlow,shippingBlocker,admin,quoteRequests,customerProfile:async c=>{const {data,error}=await supabase.from('customers').select('checkout_preferences,shipping_address').eq('id',c.id).maybeSingle();if(error)throw error;return data;}};
 }
 module.exports={createRuntime};

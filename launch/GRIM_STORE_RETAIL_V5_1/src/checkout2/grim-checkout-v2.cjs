@@ -22,6 +22,8 @@ function createEngine({
   shippingKobo = 0,
   mode = "test",
   walletEnabled = true,
+  quotePaystackDualChannelEnabled = false,
+  bankTransferEnabled = false,
   shippingResolver = null,
   shippingRequired = false,
   acceptNewOrders = true,
@@ -58,8 +60,10 @@ function createEngine({
       email.length > 254
     )
       throw new CheckoutError("INVALID_CUSTOMER", "Sign in to continue.", 401);
-    if (!keyOK(key) || !["card", "wallet"].includes(method))
+    if (!keyOK(key) || !["card", "bank_transfer", "wallet"].includes(method))
       throw new CheckoutError("INVALID_REQUEST", "Invalid checkout request.");
+    if (method === 'bank_transfer' && !bankTransferEnabled) throw new CheckoutError('TRANSFER_DISABLED','Bank transfer is unavailable.',503);
+    if (method === 'wallet' && !walletEnabled) throw new CheckoutError('WALLET_DISABLED','Wallet checkout is unavailable.',503);
     // Resolve retries before repricing: a price change must not conceal an existing payment.
     const existing = await store.byKey(String(customerId), key);
     if(!acceptNewOrders) {
@@ -78,23 +82,26 @@ function createEngine({
         customer:{id:String(customerId),email,name:`${person.firstName} ${person.lastName}`,phone:person.phone},
         lines,destination:shipping,selectionToken:input.shippingSelectionToken
       }) : null;
-      if (shippingRequired && (!Number.isSafeInteger(delivery?.shippingKobo) || delivery.shippingKobo <= 0))
+      if (shippingRequired && (!Number.isSafeInteger(delivery?.shippingKobo) || delivery.shippingKobo < 0))
         throw new CheckoutError('SHIPPING_INVALID','Delivery quotation is unavailable.',409);
       const priced = delivery?.quote || buildQuote({lines,catalog:await catalog(lines),shippingKobo:delivery?.shippingKobo ?? shippingKobo});
-      if (delivery) priced.courier = delivery.courier;
+      if (delivery?.courier) priced.courier = delivery.courier;
+      if (method === 'bank_transfer') priced.paystackChannel = 'bank_transfer';
       if(input.expectedTotalKobo !== priced.totalKobo)throw new CheckoutError('PRICE_CHANGED','Your bag total changed. Review the updated total before paying.',409);
       row = await store.create({
         reference: `GRIM2-${crypto.randomUUID()}`,
         customerId: String(customerId),
         email: email.toLowerCase(),
         key,
-        method,
+        method: method === 'wallet' ? 'wallet' : 'card',
         quote: priced,
         shipping,
         billing,
         contact: person,
       });
     }
+    const storedChoice = row.method === 'wallet' ? 'wallet' : row.quote?.paystackChannel === 'bank_transfer' ? 'bank_transfer' : 'card';
+    if (storedChoice !== method) throw new CheckoutError('METHOD_LOCKED','Recover your existing payment before changing methods.',409);
     if (row.status === "cancelled") throw new CheckoutError("CHECKOUT_CANCELLED","Request a fresh checkout before paying.",409);
     if (row.status === "paid") return view(row);
     if (row.method === "wallet") {
@@ -110,7 +117,13 @@ function createEngine({
     return initiateCard(row);
   }
   async function initiateCard(row, callbackPath = "/checkout2.html") {
-    if (row.status === "paid" || row.authorization_url) return view(row);
+    if (row.method !== 'card') throw new CheckoutError('METHOD_MISMATCH','This checkout cannot be paid through Paystack.',409);
+    if (row.status === "paid") return view(row);
+    // Do not resume a Paystack authorization when the approved delivery quote expired;
+    // any already-settled transaction must still be reconciled independently.
+    if (row.quote?.shippingExpiresAt && Date.now() >= Number(row.quote.shippingExpiresAt))
+      throw new CheckoutError('QUOTE_EXPIRED','The approved delivery quotation has expired. Contact GRIM before paying.',409);
+    if (row.authorization_url) return view(row);
     if (["initializing", "initialization_unknown", "reconciliation_required"].includes(row.status)) return { ...view(row), message:"Existing payment attempt needs verification. Do not pay twice." };
     if (!(await store.claim(row.reference)))
       return view(await store.get(row.reference));
@@ -121,7 +134,14 @@ function createEngine({
         amount: row.quote.totalKobo,
         currency: "NGN",
         callback_url: `${callbackBase}${callbackPath}?reference=${encodeURIComponent(row.reference)}`,
-        channels: ["card"],
+        // DB-stored method preference, not a browser-controlled amount/channel.
+        channels: row.quote?.paystackChannel === 'bank_transfer' ? ['bank_transfer'] :
+          // For legacy card-only SQL attempts on approved manual quotes, Paystack
+          // can safely offer the customer BOTH card and transfer on the SAME
+          // reference. Neither channel requires a new Supabase RPC or manual link.
+          // The chosen channel is verified by Paystack when reconciling the charge.
+          (quotePaystackDualChannelEnabled && row.quote?.manualQuoteId && !row.quote?.paystackChannel)
+            ? ['card', 'bank_transfer'] : ['card'],
         metadata: {
           grim_checkout2: true,
           cancel_action: `${callbackBase}${callbackPath}?reference=${encodeURIComponent(row.reference)}`,
@@ -167,6 +187,12 @@ function createEngine({
       expected: { reference, email: row.email, totalKobo: row.quote.totalKobo },
       provider: payment, mode,
     });
+    // Require the channel recorded when this confirmed quote was first claimed.
+    // Older card checkouts had no stored channel and retain their existing rules.
+    if (payment.status === 'success' && row.quote?.paystackChannel &&
+        payment.channel !== row.quote.paystackChannel)
+      throw new CheckoutError('PAYMENT_CHANNEL_MISMATCH',
+        'Paystack payment channel differs from the selected method. Manual reconciliation required.',409);
     if (payment.status !== "success")
       return {
         ...view(row),
@@ -177,22 +203,60 @@ function createEngine({
       return view(
         await store.complete({ reference, providerId: String(payment.id), evidence: verified.evidence }),
       );
-    } catch {
-      await store.flag(reference, "reconciliation_required").catch(() => {});
+    } catch (error) {
+      // This is a verified Paystack charge whose DB finalize failed. Keep the
+      // charge reference in an unresolved state; never initialize another one.
+      // Vercel server logs expose the SQLSTATE needed to fix the real schema/RPC
+      // problem, while the customer gets no raw database details.
+      const safe = value => String(value || '')
+        .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[email]')
+        .replace(/sk_(?:live|test)_[A-Za-z0-9]+/g, '[secret]')
+        .slice(0, 320);
+      console.error('[GRIM2 ORDER RECONCILIATION FAILURE]', {
+        reference,
+        operation: safe(error?.operation || 'grim2_finish_card_live_verified'),
+        dbCode: safe(error?.code || 'unknown'),
+        dbMessage: safe(error?.databaseMessage || error?.message || 'unavailable'),
+        dbHint: safe(error?.databaseHint),
+        dbDetails: safe(error?.databaseDetails),
+      });
+      try {
+        await store.flag(reference, "reconciliation_required");
+      } catch (flagError) {
+        console.error('[GRIM2 RECONCILIATION STATUS UPDATE FAILED]', {
+          reference, code: safe(flagError?.code || 'unknown'),
+          message: safe(flagError?.databaseMessage || flagError?.message),
+        });
+      }
       return {
         ...view(row),
         status: "reconciliation_required",
-        message:
-          "Payment confirmed. Order recording is pending. Do not pay again.",
+        message: "Payment confirmed by the provider. Order recording is pending; do not pay again. Contact GRIM with this reference.",
       };
     }
   }
-  async function startManualQuote({quoteId,customerId,email}) {
-    if (!acceptNewOrders) throw new CheckoutError("ORDERING_PAUSED","Payments are paused.",503);
-    if (mode !== "live" || !store.startManualQuote) throw new CheckoutError("FEATURE_DISABLED","Confirmed quote payment unavailable.",503);
-    const row = await store.startManualQuote({quoteId,customerId,email,reference:`GRIM2-${crypto.randomUUID()}`});
-    if (!row || row.customer_id !== String(customerId) || row.method !== "card") throw new CheckoutError("PAYMENT_MISMATCH","Payment could not be confirmed.",503);
-    return initiateCard(row,"/delivery-request.html");
+  async function startManualQuote({quoteId,customerId,email,method='card',bankTransferEnabled=false,walletCheckoutEnabled=false}) {
+    if (!acceptNewOrders) throw new CheckoutError('ORDERING_PAUSED','Payments are paused.',503);
+    if (mode !== 'live' || !store.startManualQuote) throw new CheckoutError('FEATURE_DISABLED','Confirmed quote payment unavailable.',503);
+    if (!['card','bank_transfer','wallet'].includes(method)) throw new CheckoutError('INVALID_METHOD','Choose a valid payment method.',400);
+    if (method === 'wallet' && (!walletEnabled || !walletCheckoutEnabled)) throw new CheckoutError('WALLET_DISABLED','GRIM Wallet checkout has not been enabled.',503);
+    if (method === 'bank_transfer' && !bankTransferEnabled) throw new CheckoutError('TRANSFER_DISABLED','Paystack bank transfer checkout has not been enabled.',503);
+    const row = await store.startManualQuote({quoteId,customerId,email,method,reference:`GRIM2-${crypto.randomUUID()}`});
+    if (!row || row.customer_id !== String(customerId)) throw new CheckoutError('PAYMENT_MISMATCH','Payment ownership could not be confirmed.',503);
+    const storedMethod = row.method === 'wallet' ? 'wallet' :
+      row.method === 'card' ? (row.quote?.paystackChannel === 'bank_transfer' ? 'bank_transfer' : 'card') : null;
+    if (storedMethod !== method) throw new CheckoutError('METHOD_LOCKED',
+      `This quotation already has a ${storedMethod || 'different'} payment attempt. Verify or recover it before changing payment methods.`,409);
+    if (row.status === 'paid') return view(row);
+    if (row.status === 'cancelled') throw new CheckoutError('CHECKOUT_CANCELLED','This payment reference was cancelled. Contact GRIM to request a new quotation.',409);
+    if (method === 'wallet') {
+      // Completing a wallet payment is an irreversible debit: the DB function
+      // checks expiry, locks the attempt and wallet, and commits a single receipt.
+      if (row.quote?.shippingExpiresAt && Date.now() >= Number(row.quote.shippingExpiresAt))
+        throw new CheckoutError('QUOTE_EXPIRED','The approved delivery quotation has expired.',409);
+      return wallet(row);
+    }
+    return initiateCard(row,'/delivery-request.html');
   }
   return {
     startManualQuote,

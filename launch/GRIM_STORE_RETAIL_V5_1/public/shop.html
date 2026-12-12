@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#111">
-  <title>Shop Chapter I — Official GRIM Store</title>
-  <meta name="description" content="Shop the GRIM RAV’KAEL Chapter I collection. Explore hoodies, tees, armless essentials and complete outfits.">
+  <title>Shop — GRIM</title>
   <link rel="stylesheet" href="/style.css?v=20261001-frontend-stable-1">
   <link rel="stylesheet" href="/grim-frontend-stable.css?v=20261001-frontend-stable-1">
-  <link rel="stylesheet" href="/grim-launch.css?v=20261114">
-
-<link rel="stylesheet" href="/grim-liquid.css?v=20261115-bloodline-abyss-mix-r3">
-
-  
+  <link rel="stylesheet" href="/grim-liquid.css?v=20261016-1">
+  <link rel="stylesheet" href="/grim-glass-live.css?v=20261016-v4">
+<link rel="stylesheet" href="/grim-global-market-v2.css?v=2">
+<script defer src="/grim-global-market-v2.js?v=2"></script>
+  <link rel="stylesheet" href="/grim-collections.css?v=1">
+  <link rel="stylesheet" href="/grim-glass-refinement.css?v=20261208a">
 </head>
 <body>
-  <div class="top">CHAPTER I HAS ARRIVED <span>•</span> EXPLORE THE DROP <span>•</span> SECURE CHECKOUT</div>
+  <div class="top">RAV’KAEL — CHAPTER I · FIRST COLLECTION <span>•</span> SECURE CHECKOUT <span>•</span> CUSTOMER CARE</div>
 
   <header class="site-header">
     <button class="hamb" onclick="toggleMobile()">☰</button>
@@ -41,14 +41,15 @@
     <a href="/support.html">CUSTOMER CARE</a>
   </nav>
 
+<nav class="grim-collection-nav" aria-label="GRIM collections"><a href="/" aria-current="page"><small>01</small>LEGACY</a><a href="/eternal.html"><small>02</small>ETERNAL</a><a href="/eclipse.html"><small>03</small>ECLIPSE</a><a href="/nexus.html"><small>04</small>NEXUS</a><a href="/ignis.html"><small>05</small>IGNIS</a></nav>
   <main>
     <section class="page-head">
-      <span class="eyebrow">RAV’KAEL / CHAPTER I / THE ARRIVAL</span>
-      <h1 class="page-title">WEAR THE LEGACY.</h1>
-      <p>The collection has arrived. Explore Chapter I, find your silhouette, and build your GRIM bag. For size or availability questions, Customer Care is here to help.</p>
+      <span class="eyebrow">RAV’KAEL / CHAPTER I</span>
+      <h1 class="page-title">SHOP LEGACY</h1>
+      <p>Browse the exact GRIM designs in this release.<br>Search, filter, choose your size and build your cart.</p>
     </section>
 
-    <section class="shop" id="grim-shop">
+    <section class="shop">
       <div class="shop-tools">
         <input id="search" placeholder="Search designs, colors or pieces…">
         <select id="category">
@@ -197,12 +198,11 @@
   <script>
     window.GRIM_DESIGNS = Array.from({length:26},(_,i)=>`/assets/designs/design-${String(i+1).padStart(2,'0')}.jpeg`);
   </script>
-  <script src="/app.js?v=20261001-frontend-stable-1"></script>
+  <script src="/app.js?v=20261212-audit"></script>
   <script src="/grim-frontend-stable.js?v=20261001-frontend-stable-1"></script>
   <script src="/checkout2-bridge.js" defer></script>
-  
-<script src="/grim-liquid.js?v=20261115-bloodline-abyss-mix-r3" defer></script>
-
-  
+  <script defer src="/grim-glass-live.js?v=20261016-v4"></script>
+<div class="grim-currency-notice" style="max-width:950px;margin:20px auto;padding:12px 18px">Prices shown in your selected shopping currency are estimates; current secure checkout charges in NGN. Confirm the final payment amount before authorizing.</div>
+  <script defer src="/grim-glass-refinement.js?v=20261208a"></script>
 </body>
 </html>

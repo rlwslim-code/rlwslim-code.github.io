@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { grimGlassEmail } from "./grim-orders/liquid-glass-email.js";
 import crypto from "crypto";
 import { OAuth2Client } from "google-auth-library";
 
@@ -69,13 +70,13 @@ export function installGrimV6(app, { supabase, persistentAuth } = {}) {
         from:process.env.TWO_FACTOR_FROM_EMAIL,
         to:[to],
         subject,
-        html:`<div style="background:#090909;color:#eee;padding:32px;font-family:Arial,sans-serif">
-          <div style="letter-spacing:3px;font-weight:700">GRIM</div>
-          <h2>${heading}</h2>
-          <p>${text}</p>
-          <div style="font-size:34px;letter-spacing:8px;font-weight:800">${code}</div>
-          <p style="color:#aaa">This code expires in 10 minutes. If you did not request this, you can ignore this email.</p>
-        </div>`
+        html: grimGlassEmail({
+          eyebrow: 'GRIM / ACCOUNT SECURITY',
+          title: heading === 'Verify your sign-in' ? 'YOUR ACCESS AWAITS.' : 'RESTORE YOUR ACCESS.',
+          body: text,
+          details: [['YOUR PRIVATE CODE', String(code)]],
+          footerNote: 'Expires in 10 minutes. Never share this code. If you did not request it, ignore this message.'
+        })
       })
     });
     if(!r.ok){
@@ -149,10 +150,16 @@ export function installGrimV6(app, { supabase, persistentAuth } = {}) {
 
   // Restore the signed-in customer when Vercel gives this request a fresh serverless instance.
   app.use(async (req,res,next)=>{
-    if(!supabase || req.session?.user?.email || !persistentAuth?.readEmail) return next();
+    if(!supabase || !persistentAuth?.readEmail) return next();
+    // A verified persistent GRIM cookie takes precedence over a stale legacy Express session.
+    // Never use an email supplied by the browser as proof of identity.
     try{
       const email=cleanEmail(persistentAuth.readEmail(req));
       if(!email) return next();
+      if (req.session?.user?.email && cleanEmail(req.session.user.email) !== email) {
+        // Conflicting authenticated identities: do not reuse the old session.
+        delete req.session.user;
+      }
       const user=await customerByEmail(email);
       if(!user || ["disabled","deactivated","suspended","deleted"].includes(String(user.account_status||"").toLowerCase())){
         persistentAuth.clear?.(res);

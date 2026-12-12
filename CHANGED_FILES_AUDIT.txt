@@ -1,0 +1,32 @@
+Relative to uploaded Classic Glass Launch ZIP (not current production commit)
+
+MODIFIED:
+START_HERE.md
+launch/GRIM_STORE_RETAIL_V5_1/package.json
+launch/GRIM_STORE_RETAIL_V5_1/public/app.js
+launch/GRIM_STORE_RETAIL_V5_1/public/eclipse.html
+launch/GRIM_STORE_RETAIL_V5_1/public/eternal.html
+launch/GRIM_STORE_RETAIL_V5_1/public/grim-admin/pricing.html
+launch/GRIM_STORE_RETAIL_V5_1/public/grim-admin/pricing.js
+launch/GRIM_STORE_RETAIL_V5_1/public/ignis.html
+launch/GRIM_STORE_RETAIL_V5_1/public/index.html
+launch/GRIM_STORE_RETAIL_V5_1/public/nexus.html
+launch/GRIM_STORE_RETAIL_V5_1/public/shop.html
+launch/GRIM_STORE_RETAIL_V5_1/public/story.html
+launch/GRIM_STORE_RETAIL_V5_1/sql/20261208_grim_pricing_settings_REVIEW.sql
+launch/GRIM_STORE_RETAIL_V5_1/src/checkout2/runtime.cjs
+launch/GRIM_STORE_RETAIL_V5_1/src/grim-backend.js
+launch/GRIM_STORE_RETAIL_V5_1/src/grim-payments.js
+launch/GRIM_STORE_RETAIL_V5_1/src/grim-pricing.cjs
+launch/GRIM_STORE_RETAIL_V5_1/tests/checkout2/browser.cjs
+launch/GRIM_STORE_RETAIL_V5_1/tests/checkout2/grim-customer-orders.test.cjs
+launch/GRIM_STORE_RETAIL_V5_1/tests/checkout2/grim-email-worker.test.cjs
+launch/GRIM_STORE_RETAIL_V5_1/tests/checkout2/grim-pricing.test.cjs
+
+ADDED:
+AUDIT_RESULTS.md
+TEST_RESULTS.txt
+launch/GRIM_STORE_RETAIL_V5_1/tests/checkout2/collection-pricing-browser.cjs
+CHANGED_FILES_AUDIT.txt
+
+REMOVED: none

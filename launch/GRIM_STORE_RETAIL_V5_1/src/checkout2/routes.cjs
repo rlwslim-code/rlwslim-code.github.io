@@ -9,6 +9,7 @@ const {
 } = require("./checkout-core.cjs");
 const { createPaystack, createSupabaseStore } = require("./adapters.cjs");
 const { createShippingQuoteFlow } = require("./shipping-quote-flow.cjs");
+const { resolveLocale } = require("./country-context.cjs");
 function createRoutes({
   catalog,
   sessionUser,
@@ -33,6 +34,8 @@ function createRoutes({
         callbackBase: config.base,
         mode: config.mode || "test",
         walletEnabled: config.walletEnabled !== false,
+        bankTransferEnabled: config.bankTransferEnabled === true,
+        quotePaystackDualChannelEnabled: config.quotePaystackDualChannelEnabled === true,
         acceptNewOrders: config.acceptNewOrders !== false,
         shippingKobo: config.shippingKobo || 0,
         shippingRequired: config.shippingRequired === true || config.mode === 'live',
@@ -43,7 +46,7 @@ function createRoutes({
     res.set("Cache-Control", "no-store");
     next();
   });
-  router.get("/config", async (_req, res) => {
+  router.get("/config", async (req, res) => {
     let dbReady = false;
     if (config.ready)
       try {
@@ -54,7 +57,10 @@ function createRoutes({
       ready: config.ready && dbReady,
       mode: config.mode || "test",
       walletEnabled: config.walletEnabled !== false,
+      bankTransferEnabled: config.bankTransferEnabled === true,
       currency: "NGN",
+      countryContext: resolveLocale(req),
+      internationalCheckoutAvailable: false, // prices, ledger and Paystack integration currently NGN-only
       acceptingOrders: config.acceptNewOrders !== false,
       shippingRequired: config.shippingRequired === true || config.mode === 'live',
       shippingAvailable: !!shippingQuoteFlow,
@@ -147,13 +153,15 @@ function createRoutes({
     "/account",
     wrap(async (req, res) => {
       const c = req.checkoutCustomer;
-      const [wallet, addresses, pending, profile] = await Promise.all([
+      const parts = await Promise.allSettled([
         store.wallet(c.id),
         store.addresses(c.id),
         store.pending(c.id),
         customerProfile ? customerProfile(c) : null,
       ]);
+      const [wallet, addresses, pending, profile] = parts.map(p => p.status === 'fulfilled' ? p.value : null);
       res.json({
+        serviceWarnings: parts.map((p,i)=>p.status === 'rejected' ? ['wallet','addresses','pending','profile'][i] : null).filter(Boolean),
         customer: { ...c },
         wallet,
         addresses: addresses || [],
@@ -188,12 +196,18 @@ function createRoutes({
   router.get('/shipping/hybrid/requests',wrap(async(req,res)=>{
     if(!quoteRequests)throw new CheckoutError('FEATURE_DISABLED','Manual quote requests are disabled.',503);
     const requests = await quoteRequests.listCustomer(req.checkoutCustomer.id);
-    // Never expose a global payment-enabled switch in a controlled live test.
-    // The button is offered only for the merchant-approved quotation UUID.
+    // Two independent roll-out modes: existing single-quote merchant test, or
+    // explicit public rollout for every admin-approved (QUOTE_READY) quotation.
+    // The database still validates customer ownership, amount, status and expiry.
+    const publicQuotePayments = config.quoteAllApprovedEnabled === true;
+    const merchantTest = config.quoteMerchantTestEnabled === true && !!config.quoteMerchantTestEmail &&
+      String(req.checkoutCustomer.email || '').trim().toLowerCase() === config.quoteMerchantTestEmail;
     const canPay = !!(engine && config.ready && config.mode === 'live' &&
-      config.quotePaymentsEnabled === true && config.acceptNewOrders === true && config.quoteTestId);
-    res.json({ requests: requests.map(q => {
-      const approved = !!config.quoteTestId && String(q.id).toLowerCase() === config.quoteTestId;
+      config.quotePaymentsEnabled === true && config.acceptNewOrders === true &&
+      (publicQuotePayments || merchantTest || config.quoteTestId));
+    const visible = requests.map(q => {
+      const approved = publicQuotePayments || merchantTest ||
+        (!!config.quoteTestId && String(q.id).toLowerCase() === config.quoteTestId);
       const validUntil = Date.parse(q.expiresAt || '');
       const expired = !Number.isFinite(validUntil) || validUntil <= Date.now();
       const amount = Number(q.totalKobo);
@@ -201,15 +215,25 @@ function createRoutes({
       if (!engine || !config.ready || config.mode !== 'live') paymentUnavailableReason = 'Live checkout is not ready.';
       else if (!config.quotePaymentsEnabled) paymentUnavailableReason = 'Quotation payments are disabled in Vercel.';
       else if (!config.acceptNewOrders) paymentUnavailableReason = 'New checkout orders are disabled in Vercel.';
-      else if (!config.quoteTestId) paymentUnavailableReason = 'The approved test quotation is not configured in Vercel.';
+      else if (!publicQuotePayments && !merchantTest && !config.quoteTestId) paymentUnavailableReason = 'The approved test quotation is not configured in Vercel.';
       else if (!approved) paymentUnavailableReason = 'This quotation is not approved for the controlled live test.';
       else if (q.status !== 'QUOTE_READY') paymentUnavailableReason = 'The delivery quotation is not ready.';
       else if (q.paymentStatus === 'paid') paymentUnavailableReason = 'Payment has already been completed.';
       else if (expired) paymentUnavailableReason = 'This quotation has expired.';
       else if (!Number.isSafeInteger(amount) || amount < 100) paymentUnavailableReason = 'The confirmed quotation amount is invalid.';
       return {...q, paymentEnabled: canPay && !paymentUnavailableReason,
-        paymentUnavailableReason};
-    }), paymentEnabled: false });
+        paymentUnavailableReason,
+        availableMethods: {
+          card: canPay && !paymentUnavailableReason,
+          bank_transfer: canPay && !paymentUnavailableReason && config.bankTransferEnabled === true,
+          wallet: canPay && !paymentUnavailableReason && config.quoteWalletEnabled === true,
+        },
+      };
+    });
+    // The list-level flag must reflect the server-authorized quotes. Previously
+    // always false, so older storefronts hid checkout even for approved pilots.
+    // Individual quote flags and POST /pay still enforce all authorization gates.
+    res.json({requests:visible, paymentEnabled:visible.some(q => q.paymentEnabled === true), countryContext:resolveLocale(req)});
   }));
   // Live payment for an administrator-confirmed manual quote only.
   // Separate feature flag: ordinary courier checkout does not unlock this route.
@@ -219,9 +243,19 @@ function createRoutes({
     const quoteId=String(req.body?.quoteId||'');
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(quoteId))
       throw new CheckoutError('INVALID_QUOTE_ID','Choose a valid confirmed quotation.',400);
-    if(!config.quoteTestId || quoteId.toLowerCase() !== config.quoteTestId)
+    const merchantTest = config.quoteMerchantTestEnabled === true && !!config.quoteMerchantTestEmail &&
+      String(req.checkoutCustomer.email || '').trim().toLowerCase() === config.quoteMerchantTestEmail;
+    if(config.quoteAllApprovedEnabled !== true && !merchantTest &&
+       (!config.quoteTestId || quoteId.toLowerCase() !== config.quoteTestId))
       throw new CheckoutError('TEST_QUOTE_ONLY','Live payment is currently restricted to the approved merchant test quotation.',403);
-    res.json(await engine.startManualQuote({quoteId,customerId:req.checkoutCustomer.id,email:req.checkoutCustomer.email}));
+    const method = req.body?.method || 'card';
+    if (!['card','bank_transfer','wallet'].includes(method))
+      throw new CheckoutError('INVALID_METHOD','Choose card, bank transfer or GRIM Wallet.',400);
+    res.json(await engine.startManualQuote({
+      quoteId, customerId:req.checkoutCustomer.id, email:req.checkoutCustomer.email,
+      method, bankTransferEnabled:config.bankTransferEnabled === true,
+      walletCheckoutEnabled:config.quoteWalletEnabled === true,
+    }));
   }));
   router.post(
     "/addresses",
@@ -238,7 +272,7 @@ function createRoutes({
     "/start",
     wrap(async (req, res) => {
       // Merchant-owned quote test must not activate ordinary checkout.
-      if (config.mode === 'live' && config.quoteTestId)
+      if (config.mode === 'live' && config.quoteTestId && !config.quoteAllApprovedEnabled)
         throw new CheckoutError('CONTROLLED_QUOTE_TEST_ONLY', 'Only the approved delivery quotation can start a payment during this test.', 403);
       res.json(
         await engine.start({
@@ -262,6 +296,7 @@ function createRoutes({
   );
   router.post('/wallet/cancel', wrap(async(req,res)=>res.json(await engine.closeWallet({reference:req.body?.reference,customerId:req.checkoutCustomer.id}))));
   router.post("/webhook", async (req, res) => {
+    if (!engine) return res.sendStatus(503);
     if (
       !paystackSignatureIsValid(
         req.body,

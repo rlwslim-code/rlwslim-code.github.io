@@ -93,7 +93,9 @@ async function run() {
       isMobile: true,
       hasTouch: true,
     });
+    await context.route("**/*",route=>route.request().url().startsWith(base+"/")?route.continue():route.abort());
     page = await context.newPage();
+    page.setDefaultTimeout(10000);
     page.on("pageerror", (e) => errors.push(e.message));
     await page.addInitScript(() => {
       if(!localStorage.getItem("grimCart")) localStorage.setItem(
@@ -112,16 +114,10 @@ async function run() {
       true,
     );
     checks++;
+    await page.locator("#stepNext").click();
     await page.locator("#savedShipping").selectOption("0");
     assert.equal(
       await page.locator('[name="shippingAddress"]').inputValue(),
-      "Saved Billing Road",
-    );
-    checks++;
-    await page.locator("#billingSame").uncheck();
-    await page.locator("#savedBilling").selectOption("0");
-    assert.equal(
-      await page.locator('[name="billingAddress"]').inputValue(),
       "Saved Billing Road",
     );
     checks++;
@@ -137,6 +133,15 @@ async function run() {
       path: path.join(out, "checkout-mobile.png"),
       fullPage: true,
     });
+    await page.locator("#stepNext").click();
+    await page.locator("#billingSame").uncheck();
+    await page.locator("#savedBilling").selectOption("0");
+    assert.equal(
+      await page.locator('[name="billingAddress"]').inputValue(),
+      "Saved Billing Road",
+    );
+    checks++;
+    await page.locator("#stepNext").click();
     await page.locator("#walletMethod").check();
     await page.locator("#payButton").click();
     await page.getByText(/Test payment confirmed/).waitFor();
@@ -181,7 +186,7 @@ async function run() {
       .waitFor();
     assert.equal(await page.locator("#payButton").isDisabled(), true);
     checks++;
-    await page.getByRole("button", { name: "CHECK EXISTING PAYMENT" }).click();
+    await page.getByRole("button", { name: "VERIFY PAYMENT" }).click();
     await page.getByText(/Test payment confirmed/).waitFor();
     assert.equal((await f.store.get(attempt.reference)).status, "paid");
     checks++;
@@ -224,9 +229,11 @@ async function run() {
     await page.getByRole('button',{name:'ADD TO CART 🛒'}).first().click();
     await page.getByRole('button',{name:'CHECKOUT SECURELY'}).click();
     await page.waitForURL('**/checkout2.html');await page.getByText('Review your delivery and billing details.').waitFor();checks++;
+    await page.locator('#stepNext').click();
     await page.locator('[name="shippingAddress"]').fill('12 Fixture Road');
     await page.locator('[name="shippingCity"]').fill('Oye-Ekiti');await page.locator('[name="shippingState"]').fill('Ekiti');
     await page.locator('#grim2FetchCouriers').click();await page.locator('input[name="grim2Courier"]').check();
+    await page.locator('#stepNext').click();await page.locator('#stepNext').click();
     await page.locator('#walletMethod').check();await page.locator('#payButton').click();await page.getByText(/Test payment confirmed/).waitFor();
     assert.equal((await f.store.wallet(customerId)).balanceKobo,2780000);assert.match(await page.locator('#receiptDetails').textContent(),/Fixture Courier/);checks++;
     await page.screenshot({path:path.join(out,'checkout-receipt.png'),fullPage:true});

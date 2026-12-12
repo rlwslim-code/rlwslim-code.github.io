@@ -1,0 +1,13 @@
+/* GRIM Classic Glass enhancement — additive and touch-safe. Keeps the original canvas. */
+:root{--grim-glass-edge:rgba(219,231,255,.23);--grim-glass-flare:rgba(214,238,255,.16)}
+.site-header,.grim-collection-nav,.shop-tools,.card,.product-card,.modal .box,.care-fab{position:relative;isolation:isolate}
+.site-header,.grim-collection-nav,.shop-tools,.card,.product-card,.modal .box{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(122,158,214,.07),0 16px 55px #0005!important}
+:is(.site-header,.grim-collection-nav,.shop-tools,.card,.product-card,.modal .box){border-color:var(--grim-glass-edge)!important}
+:is(.cta,.dark,.care-fab,.card button,.nav a,.actions button,.grim-collection-nav a){position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.grim-touch-sheen{position:absolute;z-index:1;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(170px circle at var(--grim-x,50%) var(--grim-y,50%),var(--grim-glass-flare),transparent 75%);opacity:0;transition:opacity .26s ease}
+:is(.cta,.dark,.care-fab,.card button,.actions button,.grim-collection-nav a):is(:hover,:focus-visible)>.grim-touch-sheen{opacity:1}
+.grim-touch-bloom{position:absolute;z-index:2;width:18px;height:18px;left:0;top:0;border-radius:50%;background:radial-gradient(circle,rgba(245,247,255,.36),rgba(77,147,230,.20) 37%,transparent 75%);pointer-events:none;transform:translate(-50%,-50%) scale(1);animation:grim-touch-bloom .62s ease-out forwards}
+@keyframes grim-touch-bloom{to{transform:translate(-50%,-50%) scale(14);opacity:0}}
+.grim-price-stack{display:inline-flex;gap:3px;flex-direction:column;text-align:right;white-space:nowrap}.grim-price-stack del{font-size:.78em;color:#b7c0d1}.grim-launch-pill{display:inline-flex;max-width:max-content;padding:4px 9px;border:1px solid rgba(223,190,205,.4);border-radius:999px;font-size:10px;letter-spacing:.11em;color:#f2ccd9;margin-top:8px;background:rgba(114,23,67,.23)}
+@media(prefers-reduced-motion:reduce){.grim-touch-sheen{display:none}.grim-touch-bloom{display:none}}
+@media(hover:none){.grim-touch-sheen{display:none}}

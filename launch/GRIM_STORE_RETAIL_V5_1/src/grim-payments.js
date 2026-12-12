@@ -348,7 +348,7 @@ export function installGrimPayments(
       if(!method?.authorizationCode||method.reusable!==true)return res.status(404).json({error:'That saved card is no longer available.'});
       const reference=`GRIM-${randomBytes(16).toString('hex')}`;
       const body={...req.body,method:'card',customer:{...(req.body?.customer||{}),email:cleanEmail(method.email||customer.email)}};
-      const order=buildOrder(body,productById,reference,config.mode);
+      const order=buildOrder(body,req.grimPricingProducts ? id=>req.grimPricingProducts.find(p=>p.id===id) : productById,reference,config.mode);
       if(req.body.expectedAmount!==order.amount)return res.status(409).json({error:'Your bag price has changed. Refresh the shop and review your bag before paying.'});
       if(cleanEmail(order.customer.email)!==cleanEmail(method.email||customer.email))return res.status(403).json({error:'This saved card cannot be used with that email address.'});
       const previewOrigin=process.env.VERCEL_ENV==='preview'&&process.env.VERCEL_URL?`https://${process.env.VERCEL_URL}`:null;
@@ -386,7 +386,7 @@ export function installGrimPayments(
     try {
       order = buildOrder(
         req.body,
-        productById,
+        req.grimPricingProducts ? id=>req.grimPricingProducts.find(p=>p.id===id) : productById,
         reference,
         config.mode
       );
